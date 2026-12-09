@@ -45,6 +45,21 @@ class TopicWithSubTopicsRead(BaseModel):
     subtopics: list[SubTopicWithMCQsRead]
 
 
+class SubTopicRead(BaseModel):
+    id: int
+    subtopic_code: str
+    subtopic_name: str
+    topic_id: int
+
+
+class TopicWithSubTopicsOnlyRead(BaseModel):
+    id: int
+    topic_code: str
+    topic_name: str
+    subject_id: int
+    subtopics: list[SubTopicRead]
+
+
 router = APIRouter(tags=["Subject"])
 
 
@@ -114,6 +129,54 @@ async def get_topics_subtopics_and_mcqs_by_subject(subject_code: str, session: S
                     explanation=mcq.explanation,
                 )
             )
+
+    return list(topics.values())
+
+
+@router.get(
+    "/subject/{subject_code}/topics-subtopics",
+    response_model=list[TopicWithSubTopicsOnlyRead],
+)
+async def get_topics_and_subtopics_by_subject(subject_code: str, session: SessionDep):
+    subject = session.exec(
+        select(Subjects).where(Subjects.subject_code == subject_code)
+    ).first()
+    if subject is None:
+        raise HTTPException(
+            status_code=404, detail=f"Subject with code {subject_code} not found"
+        )
+
+    statement = (
+        select(Topics, SubTopics)
+        .outerjoin(SubTopics, SubTopics.topic_id == Topics.id)
+        .where(Topics.subject_id == subject.id)
+        .order_by(Topics.id, SubTopics.id)
+    )
+    results = session.exec(statement).all()
+
+    topics: dict[int, TopicWithSubTopicsOnlyRead] = {}
+
+    for topic, subtopic in results:
+        if topic.id not in topics:
+            topics[topic.id] = TopicWithSubTopicsOnlyRead(
+                id=topic.id,
+                topic_code=topic.topic_code,
+                topic_name=topic.topic_name,
+                subject_id=topic.subject_id,
+                subtopics=[],
+            )
+
+        if subtopic is None:
+            continue
+
+        topics[topic.id].subtopics.append(
+            SubTopicRead(
+                id=subtopic.id,
+                subtopic_code=subtopic.subtopic_code,
+                subtopic_name=subtopic.subtopic_name,
+                topic_id=subtopic.topic_id,
+            )
+        )
 
     return list(topics.values())
 
