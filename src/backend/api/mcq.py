@@ -61,6 +61,21 @@ async def add_bulk_mcqs(mcqs: MCQBulkCreate, session: SessionDep):
     return db_mcqs
 
 
+@router.get("/mcq/subtopic-code/{subtopic_code}", response_model=list[MCQRead])
+async def get_mcqs_by_subtopic_code(subtopic_code: str, session: SessionDep):
+    subtopic = session.exec(
+        select(SubTopics).where(SubTopics.subtopic_code == subtopic_code)
+    ).first()
+    if subtopic is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"SubTopic with code {subtopic_code} not found",
+        )
+
+    mcqs = session.exec(select(MCQ).where(MCQ.subtopic_id == subtopic.id)).all()
+    return mcqs
+
+
 @router.delete("/mcq/subtopic-code/{subtopic_code}")
 async def delete_mcqs_by_subtopic_code(subtopic_code: str, session: SessionDep):
     subtopic = session.exec(
