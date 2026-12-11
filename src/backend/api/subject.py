@@ -3,8 +3,8 @@ from sqlmodel import select
 from sqlalchemy.exc import IntegrityError
 from ..core.db_config import SessionDep
 from ..deps import CurrentUser
+from ..helper import delete_subject_structure
 from ..models.tables import Syllabus, Subjects, SyllabusSubject, Topics, SubTopics, MCQ
-from ._structure import delete_subject_structure
 from pydantic import BaseModel
 
 

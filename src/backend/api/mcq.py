@@ -73,7 +73,8 @@ async def get_mcqs_by_subtopic_code(subtopic_code: str, session: SessionDep):
             detail=f"SubTopic with code {subtopic_code} not found",
         )
 
-    mcqs = session.exec(select(MCQ).where(MCQ.subtopic_id == subtopic.id)).all()
+    mcqs = session.exec(select(MCQ).where(
+        MCQ.subtopic_id == subtopic.id)).all()
     return mcqs
 
 
@@ -90,7 +91,8 @@ async def delete_mcqs_by_subtopic_code(
             detail=f"SubTopic with code {subtopic_code} not found",
         )
 
-    mcqs = session.exec(select(MCQ).where(MCQ.subtopic_id == subtopic.id)).all()
+    mcqs = session.exec(select(MCQ).where(
+        MCQ.subtopic_id == subtopic.id)).all()
     for mcq_item in mcqs:
         session.delete(mcq_item)
     session.commit()
@@ -106,7 +108,8 @@ async def delete_mcqs_by_subtopic_code(
 async def delete_mcqs_by_topic_code(
     topic_code: str, session: SessionDep, _: CurrentUser
 ):
-    topic = session.exec(select(Topics).where(Topics.topic_code == topic_code)).first()
+    topic = session.exec(select(Topics).where(
+        Topics.topic_code == topic_code)).first()
     if topic is None:
         raise HTTPException(
             status_code=404,
@@ -125,7 +128,8 @@ async def delete_mcqs_by_topic_code(
             "deleted_count": 0,
         }
 
-    mcqs = session.exec(select(MCQ).where(MCQ.subtopic_id.in_(subtopic_ids))).all()
+    mcqs = session.exec(select(MCQ).where(
+        MCQ.subtopic_id.in_(subtopic_ids))).all()
     for mcq_item in mcqs:
         session.delete(mcq_item)
     session.commit()
