@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 from ..core.db_config import SessionDep
 from ..deps import CurrentUser
-from ..models.tables import Syllabus, Subjects, SyllabusSubject
+from ..models.tables import Syllabus, Subjects, SyllabusSubject, Topics, SubTopics
 from pydantic import BaseModel
 
 
