@@ -1,7 +1,7 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 from ..core.dep import SessionDep
-from ..models.tables import MCQ
+from ..models.tables import MCQ, SubTopics, Topics
 from pydantic import BaseModel
 
 
@@ -59,3 +59,59 @@ async def add_bulk_mcqs(mcqs: MCQBulkCreate, session: SessionDep):
     for db_mcq in db_mcqs:
         session.refresh(db_mcq)
     return db_mcqs
+
+
+@router.delete("/mcq/subtopic-code/{subtopic_code}")
+async def delete_mcqs_by_subtopic_code(subtopic_code: str, session: SessionDep):
+    subtopic = session.exec(
+        select(SubTopics).where(SubTopics.subtopic_code == subtopic_code)
+    ).first()
+    if subtopic is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"SubTopic with code {subtopic_code} not found",
+        )
+
+    mcqs = session.exec(select(MCQ).where(MCQ.subtopic_id == subtopic.id)).all()
+    for mcq_item in mcqs:
+        session.delete(mcq_item)
+    session.commit()
+
+    return {
+        "message": f"Deleted {len(mcqs)} MCQ(s) for subtopic '{subtopic_code}'",
+        "subtopic_code": subtopic_code,
+        "deleted_count": len(mcqs),
+    }
+
+
+@router.delete("/mcq/topic-code/{topic_code}")
+async def delete_mcqs_by_topic_code(topic_code: str, session: SessionDep):
+    topic = session.exec(select(Topics).where(Topics.topic_code == topic_code)).first()
+    if topic is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Topic with code {topic_code} not found",
+        )
+
+    subtopics = session.exec(
+        select(SubTopics).where(SubTopics.topic_id == topic.id)
+    ).all()
+    subtopic_ids = [subtopic.id for subtopic in subtopics]
+
+    if not subtopic_ids:
+        return {
+            "message": f"Deleted 0 MCQ(s) for topic '{topic_code}'",
+            "topic_code": topic_code,
+            "deleted_count": 0,
+        }
+
+    mcqs = session.exec(select(MCQ).where(MCQ.subtopic_id.in_(subtopic_ids))).all()
+    for mcq_item in mcqs:
+        session.delete(mcq_item)
+    session.commit()
+
+    return {
+        "message": f"Deleted {len(mcqs)} MCQ(s) for topic '{topic_code}'",
+        "topic_code": topic_code,
+        "deleted_count": len(mcqs),
+    }
