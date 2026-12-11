@@ -44,6 +44,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://nec-frontend-five.vercel.app/",
+        "http://localhost:5173"
     ],
     allow_credentials=True,
     allow_methods=["*"],
