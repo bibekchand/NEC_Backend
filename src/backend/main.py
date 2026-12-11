@@ -1,12 +1,11 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-
+from scalar_fastapi import add_scalar_reference, Layout, Theme
 from .api import auth, contact, mcq, subject, subtopics, syllabus, topics
 from .core.db_config import create_db_and_tables
 
@@ -51,6 +50,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+add_scalar_reference(app, route="/api", layout=Layout.MODERN, theme=Theme.ALTERNATE)
 
 # Serve static assets
 app.mount(
