@@ -7,7 +7,7 @@ from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import auth, mcq, subject, subtopics, syllabus, topics
+from .api import auth, contact, mcq, subject, subtopics, syllabus, topics
 from .core.db_config import create_db_and_tables
 
 
@@ -101,7 +101,7 @@ async def overridden_redoc():
 # Browser favicon
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
-    return FileResponse(ASSETS_DIR / "favicon.ico")
+    return FileResponse(ASSETS_DIR / "favicon.png")
 
 
 # API routers
@@ -111,3 +111,4 @@ app.include_router(subject.router)
 app.include_router(topics.router)
 app.include_router(subtopics.router)
 app.include_router(mcq.router)
+app.include_router(contact.router)

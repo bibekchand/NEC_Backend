@@ -1,3 +1,6 @@
+from datetime import datetime, timezone
+
+from sqlalchemy import Column, DateTime
 from sqlmodel import SQLModel, Field, Relationship
 
 
@@ -77,3 +80,17 @@ class UserTable(SQLModel, table=True):
 
     username: str = Field(primary_key=True, index=True)
     password: str = Field(nullable=False)
+
+
+class ContactMessage(SQLModel, table=True):
+    __tablename__ = "contact_messages"
+
+    id: int = Field(default=None, primary_key=True)
+    name: str = Field(index=True, nullable=False, max_length=120)
+    email: str = Field(index=True, nullable=False, max_length=255)
+    message: str = Field(nullable=False)
+    is_read: bool = Field(default=False, nullable=False, index=True)
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False, index=True),
+    )
