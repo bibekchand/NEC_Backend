@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from ..core.db_config import SessionDep
 from ..deps import CurrentUser
 from ..models.tables import Syllabus, Subjects, SyllabusSubject, Topics, SubTopics, MCQ
+from ._structure import delete_subject_structure
 from pydantic import BaseModel
 
 
@@ -253,4 +254,27 @@ async def add_subject_to_syllabus(
         "subject_id": subject.id,
         "linked": True,
         "created": existing is None,
+    }
+
+
+@router.delete("/subject/{subject_code}")
+async def delete_subject(
+    subject_code: str, session: SessionDep, _: CurrentUser
+):
+    subject = session.exec(
+        select(Subjects).where(Subjects.subject_code == subject_code)
+    ).first()
+    if subject is None:
+        raise HTTPException(
+            status_code=404, detail=f"Subject with code {subject_code} not found"
+        )
+
+    deleted_topics = delete_subject_structure(session, subject.id)
+    session.delete(subject)
+    session.commit()
+
+    return {
+        "message": f"Deleted subject '{subject_code}'",
+        "subject_code": subject_code,
+        "deleted_topics": deleted_topics,
     }

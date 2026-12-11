@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException
-from sqlmodel import select
+from sqlmodel import delete, select
 from ..core.db_config import SessionDep
 from ..deps import CurrentUser
-from ..models.tables import SubTopics, Topics
+from ..models.tables import MCQ, SubTopics, Topics
 from pydantic import BaseModel
 
 
@@ -87,3 +87,32 @@ async def add_subtopic(subtopic: SubTopicCreate, session: SessionDep, _: Current
     session.commit()
     session.refresh(db_subtopic)
     return db_subtopic
+
+
+@router.delete("/subtopic/{subtopic_code}")
+async def delete_subtopic(
+    subtopic_code: str, session: SessionDep, _: CurrentUser
+):
+    subtopic = session.exec(
+        select(SubTopics).where(SubTopics.subtopic_code == subtopic_code)
+    ).first()
+    if subtopic is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"SubTopic with code {subtopic_code} not found",
+        )
+
+    mcqs = session.exec(
+        select(MCQ.id).where(MCQ.subtopic_id == subtopic.id)
+    ).all()
+    if mcqs:
+        session.exec(delete(MCQ).where(MCQ.subtopic_id == subtopic.id))
+
+    session.delete(subtopic)
+    session.commit()
+
+    return {
+        "message": f"Deleted subtopic '{subtopic_code}'",
+        "subtopic_code": subtopic_code,
+        "deleted_mcqs": len(mcqs),
+    }
