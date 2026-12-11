@@ -1,7 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
 from sqlalchemy.exc import IntegrityError
-from ..core.dep import SessionDep
+from ..core.db_config import SessionDep
+from ..deps import CurrentUser
 from ..models.tables import Syllabus, Subjects, SyllabusSubject, Topics, SubTopics, MCQ
 from pydantic import BaseModel
 
@@ -182,7 +183,7 @@ async def get_topics_and_subtopics_by_subject(subject_code: str, session: Sessio
 
 
 @router.post("/subject")
-async def add_subject(subject: SubjectCreate, session: SessionDep):
+async def add_subject(subject: SubjectCreate, session: SessionDep, _: CurrentUser):
     syllabus = session.exec(
         select(Syllabus).where(Syllabus.syllabus_code == subject.syllabus_code)
     ).first()
@@ -215,7 +216,7 @@ async def add_subject(subject: SubjectCreate, session: SessionDep):
 
 @router.post("/syllabus/{syllabus_code}/subjects/{subject_code}")
 async def add_subject_to_syllabus(
-    syllabus_code: str, subject_code: str, session: SessionDep
+    syllabus_code: str, subject_code: str, session: SessionDep, _: CurrentUser
 ):
     syllabus = session.exec(
         select(Syllabus).where(Syllabus.syllabus_code == syllabus_code)

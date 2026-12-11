@@ -70,3 +70,10 @@ class MCQ(SQLModel, table=True):
     option_d: str | None = Field(default=None)
     answer: str = Field(index=True, nullable=False)
     explanation: str | None = Field(default=None)
+
+
+class UserTable(SQLModel, table=True):
+    __tablename__ = "users"
+
+    username: str = Field(primary_key=True, index=True)
+    password: str = Field(nullable=False)

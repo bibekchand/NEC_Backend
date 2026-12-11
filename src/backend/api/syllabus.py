@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
-from ..core.dep import SessionDep
+from ..core.db_config import SessionDep
+from ..deps import CurrentUser
 from ..models.tables import Syllabus, Subjects, SyllabusSubject, Topics, SubTopics
 from pydantic import BaseModel
 
@@ -114,7 +115,9 @@ async def get_subjects_and_topics_by_syllabus(
 
 
 @router.post("/syllabus")
-async def add_syllabus(syllabus: SyllabusCreate, session: SessionDep):
+async def add_syllabus(
+    syllabus: SyllabusCreate, session: SessionDep, _: CurrentUser
+):
     db_syllabus = Syllabus(
         syllabus_name=syllabus.syllabus_name,
         syllabus_code=syllabus.syllabus_code,

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from sqlmodel import select
-from ..core.dep import SessionDep
+from ..core.db_config import SessionDep
 from ..models.tables import Disciplines
 from pydantic import BaseModel
 

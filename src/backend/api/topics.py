@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from sqlmodel import select
-from ..core.dep import SessionDep
+from ..core.db_config import SessionDep
+from ..deps import CurrentUser
 from ..models.tables import Topics
 from pydantic import BaseModel
 
@@ -28,7 +29,7 @@ async def get_topics(session: SessionDep):
 
 
 @router.post("/topic")
-async def add_topic(topic: TopicCreate, session: SessionDep):
+async def add_topic(topic: TopicCreate, session: SessionDep, _: CurrentUser):
     db_topic = Topics.model_validate(topic)
     session.add(db_topic)
     session.commit()

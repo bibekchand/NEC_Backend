@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
-from ..core.dep import SessionDep
+from ..core.db_config import SessionDep
+from ..deps import CurrentUser
 from ..models.tables import SubTopics, Topics
 from pydantic import BaseModel
 
@@ -80,7 +81,7 @@ async def get_subtopics_by_topic_code(topic_code: str, session: SessionDep):
 
 
 @router.post("/subtopic")
-async def add_subtopic(subtopic: SubTopicCreate, session: SessionDep):
+async def add_subtopic(subtopic: SubTopicCreate, session: SessionDep, _: CurrentUser):
     db_subtopic = SubTopics.model_validate(subtopic)
     session.add(db_subtopic)
     session.commit()

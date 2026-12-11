@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from sqlmodel import select
-from ..core.dep import SessionDep
+from ..core.db_config import SessionDep
+from ..deps import CurrentUser
 from ..models.tables import MCQ, SubTopics, Topics
 from pydantic import BaseModel
 
@@ -43,7 +44,7 @@ async def get_mcqs(session: SessionDep):
 
 
 @router.post("/mcq")
-async def add_mcq(mcq: MCQCreate, session: SessionDep):
+async def add_mcq(mcq: MCQCreate, session: SessionDep, _: CurrentUser):
     db_mcq = MCQ.model_validate(mcq)
     session.add(db_mcq)
     session.commit()
@@ -52,7 +53,7 @@ async def add_mcq(mcq: MCQCreate, session: SessionDep):
 
 
 @router.post("/mcq/bulk", response_model=list[MCQRead])
-async def add_bulk_mcqs(mcqs: MCQBulkCreate, session: SessionDep):
+async def add_bulk_mcqs(mcqs: MCQBulkCreate, session: SessionDep, _: CurrentUser):
     db_mcqs = [MCQ.model_validate(mcq) for mcq in mcqs.mcqs]
     session.add_all(db_mcqs)
     session.commit()
@@ -77,7 +78,9 @@ async def get_mcqs_by_subtopic_code(subtopic_code: str, session: SessionDep):
 
 
 @router.delete("/mcq/subtopic-code/{subtopic_code}")
-async def delete_mcqs_by_subtopic_code(subtopic_code: str, session: SessionDep):
+async def delete_mcqs_by_subtopic_code(
+    subtopic_code: str, session: SessionDep, _: CurrentUser
+):
     subtopic = session.exec(
         select(SubTopics).where(SubTopics.subtopic_code == subtopic_code)
     ).first()
@@ -100,7 +103,9 @@ async def delete_mcqs_by_subtopic_code(subtopic_code: str, session: SessionDep):
 
 
 @router.delete("/mcq/topic-code/{topic_code}")
-async def delete_mcqs_by_topic_code(topic_code: str, session: SessionDep):
+async def delete_mcqs_by_topic_code(
+    topic_code: str, session: SessionDep, _: CurrentUser
+):
     topic = session.exec(select(Topics).where(Topics.topic_code == topic_code)).first()
     if topic is None:
         raise HTTPException(
