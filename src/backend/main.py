@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
 
 # FastAPI application
 app = FastAPI(
-    title="NEC Preparation API",
+    title="Er. License Prep App API",
     description="Backend API for Er. License Prep App.",
     version="1.0.0",
     contact={
