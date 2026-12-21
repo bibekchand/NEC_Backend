@@ -1,6 +1,7 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from ..deps import CurrentUser
 from ..core.db_config import SessionDep
+from ..helper import delete_mock_test_questions
 from ..models.tables import MockTest, Syllabus, MockTestQuestions
 from pydantic import BaseModel
 from sqlmodel import select
@@ -81,3 +82,17 @@ async def get_mock_test_questions_by_id(mock_test_id: int, session: SessionDep):
     db_questions = session.exec(statement).all()
     print(db_questions)
     return db_questions
+
+
+@router.delete("/mock/questions")
+async def delete_mock_test_question_by_id(mock_test_id: int, session: SessionDep):
+    statement = select(MockTest).where(MockTest.id == mock_test_id)
+    mock_test = session.exec(statement).first()
+    if mock_test is None:
+        raise HTTPException(
+            status_code=404, detail="A mock test with the given id doesn't exist"
+        )
+    number = delete_mock_test_questions(session, mock_test_id)
+    session.delete(mock_test)
+    session.commit()
+    return {"Message": f"Successfully removed {number} questions and also the f{mock_test.name} having id {mock_test.id} ✅"}
