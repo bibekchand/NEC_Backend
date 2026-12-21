@@ -1,10 +1,11 @@
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
-from scalar_fastapi import add_scalar_reference, Layout, Theme
+from fastapi.middleware.cors import CORSMiddleware
+from scalar_fastapi import Layout, Theme, add_scalar_reference
 
-from .api import auth, contact, mcq, subject, subtopics, syllabus, topics
+from .api import auth, contact, mcq, mock, subject, subtopics, syllabus, topics
 from .core.db_config import create_db_and_tables
-
 
 # Application configuration
 API_PREFIX = "/api"
@@ -43,7 +44,7 @@ app.frontend(
 
 
 # Scalar API documentation
-add_scalar_reference(
+_ = add_scalar_reference(
     app,
     route=f"{API_PREFIX}/docs",
     layout=Layout.MODERN,
@@ -61,9 +62,17 @@ async def root():
         "documentation": "/docs",
     }
 
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 # Root endpoint
-
-
 @app.get("/health", tags=["Health"])
 async def health():
     return {"status": "healthy"}
@@ -77,3 +86,4 @@ app.include_router(topics.router, prefix=API_PREFIX)
 app.include_router(subtopics.router, prefix=API_PREFIX)
 app.include_router(mcq.router, prefix=API_PREFIX)
 app.include_router(contact.router, prefix=API_PREFIX)
+app.include_router(mock.router, prefix=API_PREFIX)

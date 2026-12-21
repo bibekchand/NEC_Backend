@@ -1,21 +1,15 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import Column, DateTime
-from sqlmodel import SQLModel, Field, Relationship
+from sqlmodel import Field, Relationship, SQLModel
 
 
 class SyllabusSubject(SQLModel, table=True):
     __tablename__ = "syllabus_subject"
 
-    syllabus_id: int = Field(
-        foreign_key="syllabus.id",
-        primary_key=True
-    )
+    syllabus_id: int = Field(foreign_key="syllabus.id", primary_key=True)
 
-    subject_id: int = Field(
-        foreign_key="subjects.id",
-        primary_key=True
-    )
+    subject_id: int = Field(foreign_key="subjects.id", primary_key=True)
 
 
 class Syllabus(SQLModel, table=True):
@@ -25,10 +19,10 @@ class Syllabus(SQLModel, table=True):
     syllabus_code: str = Field(index=True, nullable=False)
     syllabus_name: str = Field(index=True, nullable=False)
     pdf_link: str | None = Field(default=None, nullable=True)
-    subjects: list["Subjects"] = Relationship(
-        back_populates="syllabuses",
-        link_model=SyllabusSubject
+    subjects: list[Subjects] = Relationship(
+        back_populates="syllabuses", link_model=SyllabusSubject
     )
+    mock_tests: list[MockTest] = Relationship(back_populates="syllabus")
 
 
 class Subjects(SQLModel, table=True):
@@ -38,8 +32,7 @@ class Subjects(SQLModel, table=True):
     subject_code: str = Field(index=True, unique=True, nullable=False)
     subject_name: str = Field(index=True, nullable=False)
     syllabuses: list[Syllabus] = Relationship(
-        back_populates="subjects",
-        link_model=SyllabusSubject
+        back_populates="subjects", link_model=SyllabusSubject
     )
 
 
@@ -91,6 +84,28 @@ class ContactMessage(SQLModel, table=True):
     message: str = Field(nullable=False)
     is_read: bool = Field(default=False, nullable=False, index=True)
     created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
+        default_factory=lambda: datetime.now(UTC),
         sa_column=Column(DateTime(timezone=True), nullable=False, index=True),
     )
+
+
+class MockTest(SQLModel, table=True):
+    __tablename__ = "mocktest"
+    id: int = Field(default=None, primary_key=True)
+    name: str = Field(index=True, default="Mock Test")
+    syllabus_id: int = Field(foreign_key="syllabus.id")
+    syllabus: Syllabus = Relationship(back_populates="mock_tests")
+    questions: list[MockTestQuestions] = Relationship(back_populates="mock_test")
+
+
+class MockTestQuestions(SQLModel, table=True):
+    id: int = Field(default=None, primary_key=True)
+    question: str = Field(index=True, nullable=False)
+    option_a: str | None = Field(default=None)
+    option_b: str | None = Field(default=None)
+    option_c: str | None = Field(default=None)
+    option_d: str | None = Field(default=None)
+    answer: str = Field(index=True, nullable=False)
+    explanation: str | None = Field(default=None)
+    mock_test_id: int = Field(foreign_key="mocktest.id")
+    mock_test: MockTest = Relationship(back_populates="questions")
